@@ -78,6 +78,32 @@ module.exports = class UsersController {
 
 <br/>
 
-여담으로, 
+여담으로, 자바스크립트 객체에 일반함수 축약형을 메서드로 사용하면 프로토타입 메서드를 사용한다는 의도와 동작이 일치됩니다.
 
-자바스크립트 객체에 일반함수 축약형을 메서드로 사용하면 프로토타입 메서드를 사용한다는 의도와 동작이 일치됩니다.
+```js
+// +++ /controllers/users.controller.js
+module.exports = ({ service, logger }) => {
+  return {
+    signUp,
+  };
+
+  async signUp(_, res) {
+    try {
+     ...
+    } catch (err) {
+      this.logger.err(err.message);
+      ...
+    }
+  };
+}
+
+// +++ controllers/index.js
+const makeUsersController = require("./users.controller");
+...
+
+const usersController = makeUsersController({
+  service: services.usersService,
+  logger,
+});
+...
+```
