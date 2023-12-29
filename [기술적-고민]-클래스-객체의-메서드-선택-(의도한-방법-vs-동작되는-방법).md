@@ -1,0 +1,71 @@
+## 배경
+
+클래스 객체에서 일반함수 축약형을 메서드로 사용하면, 프로토타입 메서드로 작동합니다.
+
+클래스 객체에서 화살표 함수를 메서드로 사용하면, 인스턴스 메서드로 작동합니다. 다수의 인스턴스를 유지할 때, 필요합니다.
+
+다음과 같은 클래스 객체는, 하나의 인스턴스만 유지하면 됩니다. 즉, 일반함수 축약형을 메서드로 사용해야합니다.
+
+```js
+// +++ /controllers/users.controller.js
+module.exports = class UsersController {
+  constructor({ service, logger }) {
+    this.service = service;
+    this.logger = logger;
+  }
+
+  async signUp(_, res) {
+    try {
+     ...
+    } catch (err) {
+      this.logger.err(err.message);
+      ...
+    }
+  }
+};
+
+
+// +++ controllers/index.js
+const UsersController = require("./users.controller");
+...
+
+const usersController = new UsersController({
+  service: services.usersService,
+  logger,
+});
+...
+```
+
+하지만, 멤버변수를 찾지 못합니다.
+
+```bash
+C:\dev\programmers-dev-course\project-2-repo\src\controllers\users.controller.js:19
+      this.logger.err(err.message);
+           ^
+
+TypeError: Cannot read properties of undefined (reading 'logger')
+```
+
+화살표 함수를 메서드로 사용하면, 정상 작동합니다.
+
+```js
+module.exports = class UsersController {
+  constructor({ service, logger }) {
+    this.service = service;
+    this.logger = logger;
+  }
+
+  signUp = async (_, res) => {
+    try {
+      ...
+    } catch (err) {
+      this.logger.err(err.message);
+      ...
+    }
+  };
+};
+```
+
+이렇듯 의도한 바와 동작되는 바가 달라질 때, 어떤 선택을 해야하는지 고민입니다.
+
+여담으로, 자바스크립트 객체에 일반함수 축약형을 메서드를 사용해서 프로토타입 메서드를 의도하면, 정상 동작합니다.
