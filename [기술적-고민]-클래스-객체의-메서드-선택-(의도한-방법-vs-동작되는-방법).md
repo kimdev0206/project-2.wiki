@@ -66,6 +66,16 @@ module.exports = class UsersController {
 };
 ```
 
-이렇듯 의도한 바와 동작되는 바가 달라질 때, 어떤 선택을 해야하는지 고민입니다.
+이렇듯 **의도한 바와 동작되는 바가 달라질 때, 어떤 선택을 해야하는지 고민입니다.** 현재로서 화살표 함수를 선택해야만 동작이 되어서 어쩔 수 없는 선택을 했습니다. 하지만 이 선택이 좋지 않다는 의견은 뒷받침되고 있습니다.
+
+> NOTE:
+> 
+> Arrow functions for methods are not recommended because this will create the method as a value and the methods will be re-created for each instance.
+> 
+> 번역: 메서드에 대한 화살표 함수는 메서드가 값으로 생성되고 각 인스턴스에 대해 메서드가 다시 생성되므로 권장되지 않습니다.
+> 
+> 링크: https://stackoverflow.com/questions/71094583/cannot-read-properties-of-undefined-javascript-class#comment132451314_71103819
+
+<br/>
 
 여담으로, 자바스크립트 객체에 일반함수 축약형을 메서드를 사용해서 프로토타입 메서드를 의도하면, 정상 동작합니다.
