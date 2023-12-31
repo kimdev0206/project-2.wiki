@@ -79,7 +79,7 @@ module.exports = class UsersController {
 <br/>
 <br/>
 
-여담으로, 자바스크립트 객체에 일반함수 축약형을 메서드로 사용하면 프로토타입 메서드를 사용한다는 의도와 동작이 일치됩니다.
+여담으로, 함수 객체에 일반함수 축약형을 메서드로 사용하면, 프로토타입 메서드를 사용한다는 의도와 동작이 일치됩니다.
 
 ```js
 // +++ /controllers/users.controller.js
