@@ -24,9 +24,9 @@ module.exports = class UsersController {
   }
 
   // +++ 모든 메서드가 멤버 변수를 사용합니다.
-  signUp() { }
-  logIn() { }
-  resetPassword() { }
+  signUp = () => { }
+  logIn = () => { }
+  resetPassword = () => { }
 };
 
 ```
