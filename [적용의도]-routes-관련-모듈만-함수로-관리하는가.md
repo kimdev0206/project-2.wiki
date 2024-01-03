@@ -43,6 +43,7 @@ module.exports = class UsersRoute {
   }
 
   get() { return this.router };
+  set(router) { this.router = router };
 };
 ```
 
