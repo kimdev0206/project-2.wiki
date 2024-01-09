@@ -1,18 +1,4 @@
-## 1. 칼럼이 고유하다고 UNIQUE 키를 설정해야하는가
-
-### 배경
-
-강사님은 users.email 칼럼이 고유해서 UNIQUE 키를 설정하셨습니다.
-
-고유성을 보장하는 의견에는 동의합니다. 하지만 users.email 칼럼을 기준으로 정렬하는 상황이 없다면, 불필요한 인덱스 테이블을 만듭니다.
-
-### 추정
-
-고유성만 보장하기 위해서는 쓰기 작업에 앞서 읽기 작업을 통해 유무 여부를 확인할 때, WHERE 조건을 추가하면 됩니다. 
-
-예로 회원가입에 앞서 회원유무 여부를 조회할 때, users.email 을 WHERE 조건에 추가합니다.
-
-## 2. 수정 작업이 없을 테이블인데, 정규화를 해야하는가
+## 1. 수정 작업이 없을 테이블인데, 정규화를 해야하는가
 
 ### 배경
 
@@ -32,7 +18,7 @@ ordered_books 테이블에서 관리하는 book_id 와 count 칼럼을 orders �
 
 ![project-2-orders-erd](https://github.com/yongki150/project-2-repo/assets/53007747/1b39024c-6ba5-4a54-9d94-969b4f67e50f)
 
-## 3. VARCHAR vs TEXT
+## 2. VARCHAR vs TEXT
 
 ### 배경
 
