@@ -23,7 +23,7 @@ insertCartBook = async (param) => {
 };
 ```
 
-둘째, orders 테이블의 user_id 와 delivery_id 를 UNIQUE 키 설정을 해야하는가 입니다. API 사용 접근 시, deliveries.id 가 가상키로 채번 된 후, orders.delivery_id 삽입을 트랜잭션 처리하기 때문에 중복 레코드 삽입은 발생하지 않습니다. 또는 직접 쿼리 작성 접근도 고려해서, UNIQUE 키 설정할 수 있습니다.
+둘째, orders 테이블의 user_id 와 delivery_id 를 UNIQUE 키 설정을 해야하는가 입니다. API 사용 접근 시, deliveries.id 가 가상키로 채번 된 후, orders.delivery_id 삽입을 트랜잭션 처리하기 때문에 중복 레코드 삽입은 발생하지 않습니다. 또는 직접 쿼리 작성 접근도 고려해서, UNIQUE 키 설정할 수 있습니다. 이때 사용하지 않는 인덱스 테이블을 생성하므로 단점이 생깁니다.
 
 ```text
 Field          |Type       |Null|Key|Default|Extra            |
