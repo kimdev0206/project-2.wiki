@@ -6,7 +6,7 @@
 
 고민을 하게 된 두 가지 사례가 있습니다.
 
-첫째, cart_books.count 칼럼에 기본값 1 제약 조건을 주어야 하는가 입니다. API 사용 접근 시, cart_books.count 값을 필수로 하는 API 단의 제약으로 인해 기본값 1 제약 조건이 발동될 경우가 없습니다. 또는 직접 쿼리 작성 접근도 고려해서, cart_books.count 값을 누락하는 경우를 대비하여 기본값 1 제약 조건을 설정할 수 있습니다.
+첫째, cart_books.count 값 누락을 대비하여 기본값 1 제약 조건을 주어야 하는가 입니다. API 사용 접근 시, cart_books.count 값을 필수로 하는 API 단의 제약으로 인해 기본값 1 제약 조건이 발동될 경우가 없기 때문입니다.
 
 ```js
 insertCartBook = async (param) => {
@@ -23,7 +23,7 @@ insertCartBook = async (param) => {
 };
 ```
 
-둘째, orders 테이블의 user_id 와 delivery_id 를 UNIQUE 키 설정을 해야하는가 입니다. API 사용 접근 시, deliveries.id 가 가상키로 채번 된 후, orders.delivery_id 삽입을 트랜잭션 처리하기 때문에 중복 레코드 삽입은 발생하지 않습니다. 또는 직접 쿼리 작성 접근도 고려해서, UNIQUE 키 설정할 수 있습니다. 이때 사용하지 않는 인덱스 테이블을 생성하므로 단점이 생깁니다.
+둘째, orders 테이블의 user_id 와 delivery_id 를 UNIQUE 키 설정을 해야하는가 입니다. API 사용 접근 시, deliveries.id 가 가상키로 채번 된 후, orders.delivery_id 삽입을 트랜잭션 처리하기 때문에 중복 레코드 삽입은 발생하지 않기 때문입니다.
 
 ```text
 Field          |Type       |Null|Key|Default|Extra            |
