@@ -2,9 +2,9 @@
 
 주문 API 에 대한 내용입니다. 주문 API 는 orders 테이블 외에도 cart_books 에 쓰기 작업을 합니다. 
 
-먼저 ERD 를 확인하시면, 우측 상단 cart_books.id 와 같이 단일키를 사용하고 있습니다.
+먼저 ERD 를 확인하시면, cart_books.id 와 같이 단일키를 사용하고 있습니다.
 
-![project-2-cart-books](https://github.com/yongki150/project-2-repo/assets/53007747/7c63ed30-bf2a-4ec8-810b-6e56c5c038a2)
+![project-2-cart-books (2)](https://github.com/yongki150/project-2-repo/assets/53007747/1f42ae8b-c3ff-4aab-b9e0-2e3dbdb9bcb7)
 
 또한 API 사용자의 화면 단에는 주문 API 버튼 활성화에 앞서, 장바구니 선택 도서 API 를 사전에 조회해서 다음과 같은 값을 알고 있습니다.
 
