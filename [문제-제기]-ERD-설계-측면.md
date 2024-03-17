@@ -4,7 +4,7 @@
 
 다음은 강사님이 설게한 ERD 입니다. orders(주문)과 books(도서) 테이블은 M:N 관계라서, 매핑 테이블 ordered_books(주문이 확정된 도서) 을 만들어주었습니다. 
 
-![project-2-erd (1)](https://github.com/yongki150/project-2-repo/assets/53007747/077eb310-eb2d-4124-b745-a32941d3c319)
+![project-2](https://github.com/kimdev0206/project-2/assets/53007747/754cc67b-29d7-42a4-bfbb-aecac5fe840a)
 
 하지만 쇼핑몰을 이용해보면 주문 이후에는 주문 대상의 상태를 바꿀 수 없습니다. 즉, 주문한 도서의 수량을 늘리거나 도서를 교체할 수 없습니다. 주문 취소 후 재주문을 해야합니다. 
 
@@ -16,7 +16,7 @@ ordered_books 테이블에서 관리하는 book_id 와 count 칼럼을 orders �
 
 이로써, 주문 취소 대상을 조회하는 상황에서 JOIN 을 타지 않습니다.
 
-![project-2-orders (1)](https://github.com/yongki150/project-2-repo/assets/53007747/d207e49e-ec38-4414-866a-211d126903d9)
+![project-2-orders](https://github.com/kimdev0206/project-2/assets/53007747/9c9db425-5dce-4eb7-bfc3-bc7e3d7462df)
 
 ## 2. VARCHAR vs TEXT
 
