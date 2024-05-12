@@ -96,10 +96,10 @@ EXPLAIN SELECT
   b.pages,
   b.contents,
   b.price,
-  CONVERT(ROUND(b.price - b.price * promotions.discountRate), SIGNED) AS discountedPrice,
+  CONVERT(ROUND(b.price - b.price * maxDiscountRate.discountRate), SIGNED) AS discountedPrice,
   b.count,
-  IFNULL(likes.totalLikes, 0) AS likes,
-  IFNULL(liked_book_id.userLiked, 0) AS liked,
+  IFNULL(bookLikes.likes, 0) AS likes,
+  IFNULL(bookLiked.userLiked, 0) AS liked,
   b.pub_date AS pubDate
 FROM
   categories AS c
@@ -120,18 +120,18 @@ LEFT JOIN (
     AND user_id = 1
   GROUP BY
     book_id
-) AS promotions 
-	ON b.id = promotions.book_id
+) AS maxDiscountRate 
+	ON b.id = maxDiscountRate.book_id
 LEFT JOIN (
   SELECT
     liked_book_id,
-    COUNT(*) AS totalLikes
+    COUNT(*) AS likes
   FROM
     likes
   GROUP BY
     liked_book_id
-) AS likes 
-	ON b.id = likes.liked_book_id
+) AS bookLikes 
+	ON b.id = bookLikes.liked_book_id
 LEFT JOIN (
   SELECT
     liked_book_id,
@@ -140,8 +140,8 @@ LEFT JOIN (
     likes
   WHERE
     user_id = 1
-) AS liked_book_id 
-	ON b.id = liked_book_id.liked_book_id
+) AS bookLiked 
+	ON b.id = bookLiked.liked_book_id
 WHERE
   b.id = 643;
 ```
