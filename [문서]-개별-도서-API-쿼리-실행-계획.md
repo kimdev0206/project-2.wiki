@@ -68,6 +68,8 @@ WHERE
   b.id = 643;
 ```
 
+모든 테이블에 대해 const 접근을 사용하여 쿼리를 실행합니다. 이는 주 테이블 및 조인 된 테이블의 모든 행이 바로 사용 가능하고 추가적인 필터링이나 정렬이 필요하지 않음을 의미합니다. 즉, 해당 테이블의 인덱스가 잘 설정되어 있고 최적화되어 있음을 나타냅니다.
+
 ```txt
 id|select_type       |table|partitions|type  |possible_keys          |key         |key_len|ref                       |rows|filtered|Extra                         |
 --+------------------+-----+----------+------+-----------------------+------------+-------+--------------------------+----+--------+------------------------------+
@@ -145,6 +147,10 @@ LEFT JOIN (
 WHERE
   b.id = 643;
 ```
+
+각 서브쿼리와 주 쿼리가 Derived Table을 사용하여 데이터를 검색합니다. 이러한 Derived Table은 주 쿼리의 결과를 기반으로 생성되며 일반적으로 임시 테이블에 저장됩니다. 따라서 성능에 부정적인 영향을 줄 수 있습니다. 
+
+또한 Using temporary 및 Using join buffer (hash join)과 같은 Extra 정보는 추가 작업이 필요하고 임시 저장소를 사용하고 있음을 나타냅니다. 이는 쿼리의 실행 속도를 느리게 만들 수 있습니다.
 
 ```txt
 id|select_type|table     |partitions|type |possible_keys          |key         |key_len|ref        |rows|filtered|Extra                                     |
