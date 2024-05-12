@@ -1,8 +1,12 @@
-## 스칼라 서브쿼리 
+## 배경
 
-현재 사용중인 방법입니다. 
+서브쿼리가 적절히 사용되는 지 상대적으로 비교해봅니다. 
 
-다수의 서브 쿼리가 가독성이 좋지 않습니다. 서브 쿼리를 뷰로 정의해서 사용할 수 있지만, 동적 서브 쿼리라서 불가능합니다. 방안을 찾고 있습니다.
+서브쿼리로 도출되는 데이터는 `discountedPrice (할인가)`, `likes (좋아요 수)`, `liked(좋아요 여부)` 입니다.
+
+## (사용중) 스칼라 서브쿼리
+
+### 쿼리
 
 ```sql
 EXPLAIN SELECT
@@ -66,7 +70,11 @@ WHERE
   b.id = 643;
 ```
 
-모든 테이블에 대해 const 접근을 사용하여 쿼리를 실행합니다. 이는 주 테이블 및 조인 된 테이블의 모든 행이 바로 사용 가능하고 추가적인 필터링이나 정렬이 필요하지 않음을 의미합니다. 즉, 해당 테이블의 인덱스가 잘 설정되어 있고 최적화되어 있음을 나타냅니다.
+### 쿼리 실행 계획
+
+모든 테이블에 대해 const 접근을 사용하여 쿼리를 실행합니다. 이는 주 테이블 및 조인 된 테이블의 모든 행이 바로 사용 가능하고 추가적인 필터링이나 정렬이 필요하지 않음을 의미합니다. 
+
+즉, 해당 테이블의 인덱스가 잘 설정되어 있고 최적화되어 있음을 나타냅니다.
 
 ```txt
 id|select_type       |table|partitions|type  |possible_keys          |key         |key_len|ref                       |rows|filtered|Extra                         |
@@ -80,6 +88,8 @@ id|select_type       |table|partitions|type  |possible_keys          |key       
 ```
 
 ## 인라인 뷰
+
+### 쿼리
 
 ```sql
 EXPLAIN SELECT
@@ -146,9 +156,11 @@ WHERE
   b.id = 643;
 ```
 
-각 서브쿼리와 주 쿼리가 Derived Table을 사용하여 데이터를 검색합니다. 이러한 Derived Table은 주 쿼리의 결과를 기반으로 생성되며 일반적으로 임시 테이블에 저장됩니다. 따라서 성능에 부정적인 영향을 줄 수 있습니다. 
+### 쿼리 실행 계획
 
-또한 Using temporary 및 Using join buffer (hash join)과 같은 Extra 정보는 추가 작업이 필요하고 임시 저장소를 사용하고 있음을 나타냅니다. 이는 쿼리의 실행 속도를 느리게 만들 수 있습니다.
+- 각 서브쿼리와 주 쿼리가 Derived Table을 사용하여 데이터를 검색합니다. 이러한 Derived Table은 주 쿼리의 결과를 기반으로 생성되며 일반적으로 임시 테이블에 저장됩니다. 따라서 성능에 부정적인 영향을 줄 수 있습니다. 
+
+- 또한 Using temporary 및 Using join buffer (hash join)과 같은 Extra 정보는 추가 작업이 필요하고 임시 저장소를 사용하고 있음을 나타냅니다. 이는 쿼리의 실행 속도를 느리게 만들 수 있습니다.
 
 ```txt
 id|select_type|table     |partitions|type |possible_keys          |key         |key_len|ref        |rows|filtered|Extra                                     |
