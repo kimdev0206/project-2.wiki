@@ -1,10 +1,8 @@
-## 배경
-
-다수의 서브 쿼리가 생기다보니 가독성이 좋지 않습니다. 서브 쿼리를 뷰로 정의해서 사용할 수 있지만, 동적 서브 쿼리라서 불가능합니다. 방안을 찾고 있습니다.
-
 ## 스칼라 서브쿼리 
 
-현재 사용중인 방법입니다.
+현재 사용중인 방법입니다. 
+
+다수의 서브 쿼리가 가독성이 좋지 않습니다. 서브 쿼리를 뷰로 정의해서 사용할 수 있지만, 동적 서브 쿼리라서 불가능합니다. 방안을 찾고 있습니다.
 
 ```sql
 EXPLAIN SELECT
@@ -123,7 +121,7 @@ LEFT JOIN (
   GROUP BY
     book_id
 ) AS maxDiscountRate 
-	ON b.id = maxDiscountRate.book_id
+  ON b.id = maxDiscountRate.book_id
 LEFT JOIN (
   SELECT
     liked_book_id,
@@ -133,7 +131,7 @@ LEFT JOIN (
   GROUP BY
     liked_book_id
 ) AS bookLikes 
-	ON b.id = bookLikes.liked_book_id
+  ON b.id = bookLikes.liked_book_id
 LEFT JOIN (
   SELECT
     liked_book_id,
@@ -143,7 +141,7 @@ LEFT JOIN (
   WHERE
     user_id = 1
 ) AS bookLiked 
-	ON b.id = bookLiked.liked_book_id
+  ON b.id = bookLiked.liked_book_id
 WHERE
   b.id = 643;
 ```
