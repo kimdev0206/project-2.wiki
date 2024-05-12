@@ -2,7 +2,9 @@
 
 다수의 서브 쿼리가 생기다보니 가독성이 좋지 않습니다. 서브 쿼리를 뷰로 정의해서 사용할 수 있지만, 동적 서브 쿼리라서 불가능합니다. 방안을 찾고 있습니다.
 
-## 기존 쿼리
+## 스칼라 서브쿼리 
+
+현재 사용중인 방법입니다.
 
 ```sql
 EXPLAIN SELECT
@@ -75,4 +77,84 @@ id|select_type       |table|partitions|type  |possible_keys          |key       
  3|DEPENDENT SUBQUERY|likes|          |ref   |PRIMARY,likes_ibfk_2   |likes_ibfk_2|4      |const                     |   1|   100.0|Using index                   |
  2|SUBQUERY          |p    |          |ALL   |PRIMARY                |            |       |                          |   2|    75.0|Using where                   |
  2|SUBQUERY          |ap   |          |eq_ref|PRIMARY,user_id,book_id|PRIMARY     |12     |project-2.p.id,const,const|   1|   100.0|Using index                   |
+```
+
+## 인라인 뷰
+
+```sql
+EXPLAIN SELECT
+  b.id,
+  b.title,
+  c.id AS categoryID,
+  c.category,
+  b.img_id AS imgID,
+  b.form,
+  b.isbn,
+  b.summary,
+  b.detail,
+  b.author,
+  b.pages,
+  b.contents,
+  b.price,
+  CONVERT(ROUND(b.price - b.price * promotions.discountRate), SIGNED) AS discountedPrice,
+  b.count,
+  IFNULL(likes.totalLikes, 0) AS likes,
+  IFNULL(liked_book_id.userLiked, 0) AS liked,
+  b.pub_date AS pubDate
+FROM
+  categories AS c
+JOIN
+  books AS b
+  ON c.id = b.category_id
+LEFT JOIN (
+  SELECT
+    book_id,
+    MAX(discount_rate) AS discountRate
+  FROM
+    promotions AS p
+  JOIN
+    applied_promotions AS ap 
+    ON p.id = ap.promotion_id
+  WHERE
+    (p.start_at IS NULL OR NOW() BETWEEN p.start_at AND p.end_at)
+    AND user_id = 1
+  GROUP BY
+    book_id
+) AS promotions 
+	ON b.id = promotions.book_id
+LEFT JOIN (
+  SELECT
+    liked_book_id,
+    COUNT(*) AS totalLikes
+  FROM
+    likes
+  GROUP BY
+    liked_book_id
+) AS likes 
+	ON b.id = likes.liked_book_id
+LEFT JOIN (
+  SELECT
+    liked_book_id,
+    1 AS userLiked
+  FROM
+    likes
+  WHERE
+    user_id = 1
+) AS liked_book_id 
+	ON b.id = liked_book_id.liked_book_id
+WHERE
+  b.id = 643;
+```
+
+```txt
+id|select_type|table     |partitions|type |possible_keys          |key         |key_len|ref        |rows|filtered|Extra                                     |
+--+-----------+----------+----------+-----+-----------------------+------------+-------+-----------+----+--------+------------------------------------------+
+ 1|PRIMARY    |b         |          |const|PRIMARY,books_ibfk_1   |PRIMARY     |4      |const      |   1|   100.0|                                          |
+ 1|PRIMARY    |c         |          |const|PRIMARY                |PRIMARY     |4      |const      |   1|   100.0|                                          |
+ 1|PRIMARY    |<derived2>|          |ref  |<auto_key0>            |<auto_key0> |4      |const      |  10|   100.0|                                          |
+ 1|PRIMARY    |<derived3>|          |ref  |<auto_key0>            |<auto_key0> |4      |const      |   1|   100.0|                                          |
+ 1|PRIMARY    |likes     |          |const|PRIMARY,likes_ibfk_2   |PRIMARY     |8      |const,const|   1|   100.0|Using index                               |
+ 3|DERIVED    |likes     |          |index|PRIMARY,likes_ibfk_2   |likes_ibfk_2|4      |           |   2|   100.0|Using index                               |
+ 2|DERIVED    |ap        |          |ref  |PRIMARY,user_id,book_id|user_id     |4      |const      |1334|   100.0|Using index; Using temporary              |
+ 2|DERIVED    |p         |          |ALL  |PRIMARY                |            |       |           |   2|    50.0|Using where; Using join buffer (hash join)|
 ```
