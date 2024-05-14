@@ -6,6 +6,12 @@
 /api/books/authorized?isBest=true&page=1&limit=10
 ```
 
+## 결론
+
+조인 방식이 좋은 성능을 기대할 수 있습니다.
+
+테이블에 대한 접근 방식이 스칼라 서브쿼리 방식은 ALL 이지만, 조인 방식은 index 이기 때문입니다.
+
 ## 사전 작업
 
 주 쿼리 가독성을 위해 promotions 와 연관된 테이블은 뷰를 사용합니다.
@@ -110,6 +116,8 @@ ORDER BY
   b.pub_date DESC
 LIMIT 10 OFFSET 0;
 ```
+
+### 쿼리 실행 계획
 
 ```txt
 id|select_type       |table|partitions|type |possible_keys       |key         |key_len|ref           |rows|filtered|Extra                                       |
