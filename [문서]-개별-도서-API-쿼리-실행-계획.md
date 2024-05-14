@@ -1,9 +1,14 @@
 ## 배경
 
-서브쿼리가 적절히 사용되는지 분석합니다. 서브쿼리로 도출되는 데이터는 `discountedPrice (할인가)`, `likes (좋아요 수)`, `liked(좋아요 여부)` 입니다. 
+쿼리가 적절히 사용되는지 비교 분석합니다. 비교 대상이 되는 칼럼은 `discountedPrice (할인가)`, `likes (좋아요 수)`, `liked(좋아요 여부)` 입니다. 
 
-- `discountedPrice (할인가)` 는 서브쿼리의 결과가 다양한 값으로 변하는 경우 입니다.
-- `likes (좋아요 수)` 는 서브쿼리 결과가 자주 변경되는 경우 입니다.
+## 결론
+
+두 방식 모두 promotions 테이블을 ALL 접근 방식을 사용합니다. 레코드가 많다면 비용이 높아질 것 입니다. (현재 레코드 2개)
+
+promotion_users 와 promotion_categories 테이블은 ref 접근 방식을 사용하여 적절한 인덱스를 사용합니다. 이때 JOIN 방식은 promotion_users 테이블은 eq_ref 접근 방식을 사용하여 ref 나 ALL 접근 방식 보다 효율적으로 조회하고 있습니다.
+
+## 사전 작업
 
 주 쿼리 가독성을 위해 `discountedPrice (할인가)` 와 연관된 테이블은 뷰를 사용합니다.
 
@@ -26,7 +31,7 @@ WHERE
   (p.start_at IS NULL OR NOW() BETWEEN p.start_at AND p.end_at);
 ```
 
-## 스칼라 서브쿼리
+## 스칼라 서브쿼리 방식
 
 ### 쿼리
 
@@ -99,7 +104,7 @@ id|select_type       |table|partitions|type |possible_keys       |key         |k
  2|DEPENDENT SUBQUERY|pc   |          |ref  |PRIMARY             |PRIMARY     |4      |project-2.p.id| 334|   100.0|Using where; Using index      |
 ```
 
-## 인라인 뷰
+## JOIN 방식
 
 ### 쿼리
 
