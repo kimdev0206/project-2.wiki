@@ -5,7 +5,7 @@
 - `discountedPrice (할인가)` 는 서브쿼리의 결과가 다양한 값으로 변하는 경우 입니다.
 - `likes (좋아요 수)` 는 서브쿼리 결과가 자주 변경되는 경우 입니다.
 
-주 쿼리 가독성을 위해 뷰를 사용합니다.
+주 쿼리 가독성을 위해 `discountedPrice (할인가)` 와 연관된 테이블은 뷰를 사용합니다.
 
 ```sql
 CREATE VIEW active_promotions AS
@@ -104,40 +104,48 @@ id|select_type       |table|partitions|type |possible_keys       |key         |k
 ### 쿼리
 
 ```sql
-EXPLAIN SELECT
-    b.id,
-    b.title,
-    c.id AS categoryID,
-    c.category,
-    b.img_id AS imgID,
-    b.form,
-    b.isbn,
-    b.summary,
-    b.detail,
-    b.author,
-    b.pages,
-    b.contents,
-    b.price,
-    CONVERT(ROUND(b.price - b.price * COALESCE(MAX(p.discount_rate), 0)), SIGNED) AS discountedPrice,
-    COALESCE(MAX(p.discount_rate), 0) AS discountRate,
-    b.count,
-    (SELECT COUNT(*) FROM likes WHERE liked_book_id = b.id) AS likes,
-    (SELECT EXISTS (SELECT 1 FROM likes WHERE user_id = 1 AND liked_book_id = b.id)) AS liked,
-    b.pub_date AS pubDate
+EXPLAIN SELECT    
+  CONVERT(ROUND(b.price - b.price * MAX(p.discount_rate)), SIGNED) AS discountedPrice,
+  MAX(p.discount_rate) AS discountRate,    
+  (
+    SELECT 
+      COUNT(*) 
+    FROM 
+      likes 
+    WHERE 
+      liked_book_id = b.id
+  ) AS likes,
+  (
+    SELECT EXISTS (
+      SELECT
+        *
+      FROM 
+        likes 
+      WHERE 
+        user_id = 1 
+        AND liked_book_id = b.id
+    )
+  ) AS liked    
 FROM
-    books AS b
+  books AS b
 JOIN
-    categories AS c ON c.id = b.category_id
+  categories AS c 
+  ON c.id = b.category_id
 LEFT JOIN
-    promotions AS p ON (p.start_at IS NULL OR NOW() BETWEEN p.start_at AND p.end_at)
+  promotions AS p 
+  ON (p.start_at IS NULL OR NOW() BETWEEN p.start_at AND p.end_at)
 LEFT JOIN
-    promotion_users AS pu ON p.id = pu.promotion_id AND pu.user_id = 1
+  promotion_users AS pu 
+  ON p.id = pu.promotion_id 
+  AND pu.user_id = 1
 LEFT JOIN
-    promotion_categories AS pc ON p.id = pc.promotion_id AND b.category_id = pc.category_id
+  promotion_categories AS pc 
+  ON p.id = pc.promotion_id 
+  AND b.category_id = pc.category_id
 WHERE
-    b.id = 643
+  b.id = 643
 GROUP BY
-    b.id;
+  b.id;
 ```
 
 ### 쿼리 실행 계획
@@ -146,7 +154,7 @@ GROUP BY
 id|select_type       |table|partitions|type  |possible_keys       |key         |key_len|ref                 |rows|filtered|Extra                         |
 --+------------------+-----+----------+------+--------------------+------------+-------+--------------------+----+--------+------------------------------+
  1|PRIMARY           |b    |          |const |PRIMARY,books_ibfk_1|PRIMARY     |4      |const               |   1|   100.0|                              |
- 1|PRIMARY           |c    |          |const |PRIMARY             |PRIMARY     |4      |const               |   1|   100.0|                              |
+ 1|PRIMARY           |c    |          |const |PRIMARY             |PRIMARY     |4      |const               |   1|   100.0|Using index                   |
  1|PRIMARY           |p    |          |ALL   |                    |            |       |                    |   2|   100.0|Using where                   |
  1|PRIMARY           |pu   |          |eq_ref|PRIMARY,user_id     |PRIMARY     |8      |project-2.p.id,const|   1|   100.0|Using index                   |
  1|PRIMARY           |pc   |          |ref   |PRIMARY,category_id |category_id |8      |const,project-2.p.id| 334|   100.0|Using where; Using index      |
