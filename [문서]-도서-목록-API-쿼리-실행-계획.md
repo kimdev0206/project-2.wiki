@@ -1,6 +1,6 @@
 ## 배경
 
-베스트 셀러 데이터를 위해 필터링 된 도서 목록 API 쿼리를 비교 분석합니다.
+베스트 셀러 데이터를 위해 필터링 된 도서 목록 API 쿼리를 비교 분석합니다. 주요 비교 대상 칼럼은 `discountedPrice (할인가)` 와 `discountRate (할인율)` 입니다.
 
 ```
 /api/books/authorized?isBest=true&page=1&limit=10
@@ -34,13 +34,7 @@ WHERE
 ### 쿼리
 
 ```sql
-EXPLAIN SELECT
-  b.id,
-  b.title,
-  b.img_id AS imgID,
-  b.summary,
-  b.author,
-  b.price,
+EXPLAIN SELECT  
   CONVERT(ROUND(b.price - b.price * (
     SELECT
       MAX(ap.discount_rate)
@@ -62,20 +56,10 @@ EXPLAIN SELECT
         ap.user_id = 1
         OR b.category_id = ap.category_id
       )
-  ) AS discountRate,
-  (
-    SELECT
-      COUNT(*)
-    FROM
-      likes
-    WHERE
-      liked_book_id = b.id
-  ) AS likes
+  ) AS discountRate
 FROM
   books AS b
-
-  ORDER BY
-    likes DESC,
+  ORDER BY    
     b.pub_date DESC
 LIMIT 10 OFFSET 0;
 ```
@@ -83,16 +67,15 @@ LIMIT 10 OFFSET 0;
 ### 쿼리 실행 계획
 
 ```txt
-id|select_type       |table|partitions|type|possible_keys|key         |key_len|ref           |rows|filtered|Extra                          |
---+------------------+-----+----------+----+-------------+------------+-------+--------------+----+--------+-------------------------------+
- 1|PRIMARY           |b    |          |ALL |             |            |       |              | 600|   100.0|Using temporary; Using filesort|
- 4|DEPENDENT SUBQUERY|likes|          |ref |likes_ibfk_2 |likes_ibfk_2|4      |project-2.b.id|   1|   100.0|Using index                    |
- 3|DEPENDENT SUBQUERY|p    |          |ALL |             |            |       |              |   2|    75.0|Using where                    |
- 3|DEPENDENT SUBQUERY|pu   |          |ref |PRIMARY      |PRIMARY     |4      |project-2.p.id|   7|   100.0|Using index                    |
- 3|DEPENDENT SUBQUERY|pc   |          |ref |PRIMARY      |PRIMARY     |4      |project-2.p.id| 334|   100.0|Using where; Using index       |
- 2|DEPENDENT SUBQUERY|p    |          |ALL |             |            |       |              |   2|    75.0|Using where                    |
- 2|DEPENDENT SUBQUERY|pu   |          |ref |PRIMARY      |PRIMARY     |4      |project-2.p.id|   7|   100.0|Using index                    |
- 2|DEPENDENT SUBQUERY|pc   |          |ref |PRIMARY      |PRIMARY     |4      |project-2.p.id| 334|   100.0|Using where; Using index       |
+id|select_type       |table|partitions|type|possible_keys|key    |key_len|ref           |rows|filtered|Extra                   |
+--+------------------+-----+----------+----+-------------+-------+-------+--------------+----+--------+------------------------+
+ 1|PRIMARY           |b    |          |ALL |             |       |       |              | 600|   100.0|Using filesort          |
+ 3|DEPENDENT SUBQUERY|p    |          |ALL |             |       |       |              |   2|    75.0|Using where             |
+ 3|DEPENDENT SUBQUERY|pu   |          |ref |PRIMARY      |PRIMARY|4      |project-2.p.id|   7|   100.0|Using index             |
+ 3|DEPENDENT SUBQUERY|pc   |          |ref |PRIMARY      |PRIMARY|4      |project-2.p.id| 334|   100.0|Using where; Using index|
+ 2|DEPENDENT SUBQUERY|p    |          |ALL |             |       |       |              |   2|    75.0|Using where             |
+ 2|DEPENDENT SUBQUERY|pu   |          |ref |PRIMARY      |PRIMARY|4      |project-2.p.id|   7|   100.0|Using index             |
+ 2|DEPENDENT SUBQUERY|pc   |          |ref |PRIMARY      |PRIMARY|4      |project-2.p.id| 334|   100.0|Using where; Using index|
 ```
 
 ## JOIN 방식
@@ -100,7 +83,43 @@ id|select_type       |table|partitions|type|possible_keys|key         |key_len|r
 ### 쿼리
 
 ```sql
+EXPLAIN SELECT
+	CONVERT(ROUND(b.price - b.price * MAX(ap.discount_rate)), SIGNED) AS discountedPrice,  
+  (
+    SELECT
+      MAX(ap.discount_rate)
+    FROM
+      active_promotions AS ap
+    WHERE
+      (
+        ap.user_id = 1
+        OR b.category_id = ap.category_id
+      )
+  ) AS discountRate  
+FROM
+  books AS b
+JOIN
+  categories AS c 
+  ON c.id = b.category_id
+LEFT JOIN
+  active_promotions AS ap 
+  ON (ap.user_id = 1 OR b.category_id = ap.category_id)
+GROUP BY
+  b.id
+ORDER BY
+  b.pub_date DESC
+LIMIT 10 OFFSET 0;
 ```
 
 ```txt
+id|select_type       |table|partitions|type |possible_keys       |key         |key_len|ref           |rows|filtered|Extra                                       |
+--+------------------+-----+----------+-----+--------------------+------------+-------+--------------+----+--------+--------------------------------------------+
+ 1|PRIMARY           |c    |          |index|PRIMARY             |PRIMARY     |4      |              |   3|   100.0|Using index; Using temporary; Using filesort|
+ 1|PRIMARY           |b    |          |ref  |PRIMARY,books_ibfk_1|books_ibfk_1|4      |project-2.c.id| 200|   100.0|                                            |
+ 1|PRIMARY           |p    |          |ALL  |                    |            |       |              |   2|   100.0|Using where                                 |
+ 1|PRIMARY           |pu   |          |ref  |PRIMARY             |PRIMARY     |4      |project-2.p.id|   7|   100.0|Using index                                 |
+ 1|PRIMARY           |pc   |          |ref  |PRIMARY             |PRIMARY     |4      |project-2.p.id| 334|   100.0|Using where; Using index                    |
+ 2|DEPENDENT SUBQUERY|p    |          |ALL  |                    |            |       |              |   2|    75.0|Using where                                 |
+ 2|DEPENDENT SUBQUERY|pu   |          |ref  |PRIMARY             |PRIMARY     |4      |project-2.p.id|   7|   100.0|Using index                                 |
+ 2|DEPENDENT SUBQUERY|pc   |          |ref  |PRIMARY             |PRIMARY     |4      |project-2.p.id| 334|   100.0|Using where; Using index                    |
 ```
