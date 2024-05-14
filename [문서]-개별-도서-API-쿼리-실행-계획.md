@@ -1,6 +1,6 @@
 ## 배경
 
-쿼리가 적절히 사용되는지 비교 분석합니다. 비교 대상이 되는 칼럼은 `discountedPrice (할인가)`, `likes (좋아요 수)`, `liked(좋아요 여부)` 입니다. 
+쿼리가 적절히 사용되는지 비교 분석합니다.
 
 ## 결론
 
@@ -10,7 +10,7 @@ promotion_users 와 promotion_categories 테이블은 ref 접근 방식을 사�
 
 ## 사전 작업
 
-주 쿼리 가독성을 위해 `discountedPrice (할인가)` 와 연관된 테이블은 뷰를 사용합니다.
+주 쿼리 가독성을 위해 promotions 와 연관된 테이블은 뷰를 사용합니다.
 
 ```sql
 CREATE VIEW active_promotions AS
