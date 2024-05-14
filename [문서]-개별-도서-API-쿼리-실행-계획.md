@@ -6,7 +6,7 @@
 
 두 방식 모두 promotions 테이블을 ALL 접근 방식을 사용합니다. 레코드가 많다면 비용이 높아질 것 입니다. (현재 레코드 2개)
 
-promotion_users 와 promotion_categories 테이블은 ref 접근 방식을 사용하여 적절한 인덱스를 사용합니다. 이때 JOIN 방식은 promotion_users 테이블은 eq_ref 접근 방식을 사용하여 ref 나 ALL 접근 방식 보다 효율적으로 조회하고 있습니다.
+promotion_users 와 promotion_categories 테이블은 ref 접근 방식을 사용하여 적절한 인덱스를 사용합니다.
 
 ## 사전 작업
 
@@ -110,8 +110,8 @@ id|select_type       |table|partitions|type |possible_keys       |key         |k
 
 ```sql
 EXPLAIN SELECT    
-  CONVERT(ROUND(b.price - b.price * MAX(p.discount_rate)), SIGNED) AS discountedPrice,
-  MAX(p.discount_rate) AS discountRate,    
+  CONVERT(ROUND(b.price - b.price * MAX(ap.discount_rate)), SIGNED) AS discountedPrice,
+  MAX(ap.discount_rate) AS discountRate,    
   (
     SELECT 
       COUNT(*) 
@@ -137,16 +137,8 @@ JOIN
   categories AS c 
   ON c.id = b.category_id
 LEFT JOIN
-  promotions AS p 
-  ON (p.start_at IS NULL OR NOW() BETWEEN p.start_at AND p.end_at)
-LEFT JOIN
-  promotion_users AS pu 
-  ON p.id = pu.promotion_id 
-  AND pu.user_id = 1
-LEFT JOIN
-  promotion_categories AS pc 
-  ON p.id = pc.promotion_id 
-  AND b.category_id = pc.category_id
+  active_promotions AS ap 
+  ON (ap.user_id = 1 OR b.category_id = ap.category_id)
 WHERE
   b.id = 643
 GROUP BY
@@ -156,13 +148,13 @@ GROUP BY
 ### 쿼리 실행 계획
 
 ```txt
-id|select_type       |table|partitions|type  |possible_keys       |key         |key_len|ref                 |rows|filtered|Extra                         |
---+------------------+-----+----------+------+--------------------+------------+-------+--------------------+----+--------+------------------------------+
- 1|PRIMARY           |b    |          |const |PRIMARY,books_ibfk_1|PRIMARY     |4      |const               |   1|   100.0|                              |
- 1|PRIMARY           |c    |          |const |PRIMARY             |PRIMARY     |4      |const               |   1|   100.0|Using index                   |
- 1|PRIMARY           |p    |          |ALL   |                    |            |       |                    |   2|   100.0|Using where                   |
- 1|PRIMARY           |pu   |          |eq_ref|PRIMARY,user_id     |PRIMARY     |8      |project-2.p.id,const|   1|   100.0|Using index                   |
- 1|PRIMARY           |pc   |          |ref   |PRIMARY,category_id |category_id |8      |const,project-2.p.id| 334|   100.0|Using where; Using index      |
- 4|DEPENDENT SUBQUERY|     |          |      |                    |            |       |                    |    |        |no matching row in const table|
- 2|DEPENDENT SUBQUERY|likes|          |ref   |PRIMARY,likes_ibfk_2|likes_ibfk_2|4      |const               |   1|   100.0|Using index                   |
+id|select_type       |table|partitions|type |possible_keys       |key         |key_len|ref           |rows|filtered|Extra                         |
+--+------------------+-----+----------+-----+--------------------+------------+-------+--------------+----+--------+------------------------------+
+ 1|PRIMARY           |b    |          |const|PRIMARY,books_ibfk_1|PRIMARY     |4      |const         |   1|   100.0|                              |
+ 1|PRIMARY           |c    |          |const|PRIMARY             |PRIMARY     |4      |const         |   1|   100.0|Using index                   |
+ 1|PRIMARY           |p    |          |ALL  |                    |            |       |              |   2|   100.0|Using where                   |
+ 1|PRIMARY           |pu   |          |ref  |PRIMARY             |PRIMARY     |4      |project-2.p.id|   7|   100.0|Using index                   |
+ 1|PRIMARY           |pc   |          |ref  |PRIMARY,category_id |PRIMARY     |4      |project-2.p.id| 334|   100.0|Using where; Using index      |
+ 4|DEPENDENT SUBQUERY|     |          |     |                    |            |       |              |    |        |no matching row in const table|
+ 2|DEPENDENT SUBQUERY|likes|          |ref  |PRIMARY,likes_ibfk_2|likes_ibfk_2|4      |const         |   1|   100.0|Using index                   |
 ```
