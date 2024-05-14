@@ -1,76 +1,59 @@
 ## 배경
 
-서브쿼리가 적절히 사용되는 지 상대적으로 비교해봅니다. 
-
-서브쿼리로 도출되는 데이터는 `discountedPrice (할인가)`, `likes (좋아요 수)`, `liked(좋아요 여부)` 입니다. 
+서브쿼리가 적절히 사용되는지 분석합니다. 서브쿼리로 도출되는 데이터는 `discountedPrice (할인가)`, `likes (좋아요 수)`, `liked(좋아요 여부)` 입니다. 
 
 - `discountedPrice (할인가)` 는 서브쿼리의 결과가 다양한 값으로 변하는 경우 입니다.
 - `likes (좋아요 수)` 는 서브쿼리 결과가 자주 변경되는 경우 입니다.
+
+주 쿼리 가독성을 위해 뷰를 사용합니다.
+
+```sql
+CREATE VIEW active_promotions AS
+SELECT
+  p.id,
+  p.discount_rate,
+  pu.user_id,
+  pc.category_id
+FROM
+  promotions AS p
+LEFT JOIN
+  promotion_users AS pu 
+  ON p.id = pu.promotion_id
+LEFT JOIN
+  promotion_categories AS pc 
+  ON p.id = pc.promotion_id
+WHERE
+  (p.start_at IS NULL OR NOW() BETWEEN p.start_at AND p.end_at);
+```
 
 ## 스칼라 서브쿼리
 
 ### 쿼리
 
 ```sql
-EXPLAIN SELECT
-  b.id,
-  b.title,
-  c.id AS categoryID,
-  c.category,
-  b.img_id AS imgID,
-  b.form,
-  b.isbn,
-  b.summary,
-  b.detail,
-  b.author,
-  b.pages,
-  b.contents,
-  b.price,
+EXPLAIN SELECT 
   CONVERT(ROUND(b.price - b.price * (
-    SELECT	
-      MAX(p.discount_rate)
+    SELECT
+      MAX(ap.discount_rate)
     FROM
-      promotions AS p
-    LEFT JOIN
-      promotion_users AS pu
-      ON p.id = pu.promotion_id
-    LEFT JOIN
-      promotion_categories AS pc
-      ON p.id = pc.promotion_id
+      active_promotions AS ap
     WHERE
       (
-        p.start_at IS NULL
-        OR NOW() BETWEEN p.start_at AND p.end_at
-      )
-      AND
-      (
-        pu.user_id = 1
-        OR b.category_id = pc.category_id
+        ap.user_id = 1
+        OR b.category_id = ap.category_id
       )
   )), SIGNED) AS discountedPrice,
   (
-    SELECT	
-      MAX(p.discount_rate)
+    SELECT
+      MAX(ap.discount_rate)
     FROM
-      promotions AS p
-    LEFT JOIN
-      promotion_users AS pu
-      ON p.id = pu.promotion_id
-    LEFT JOIN
-      promotion_categories AS pc
-      ON p.id = pc.promotion_id
+      active_promotions AS ap
     WHERE
       (
-        p.start_at IS NULL
-        OR NOW() BETWEEN p.start_at AND p.end_at
-      )
-      AND
-      (
-        pu.user_id = 1
-        OR b.category_id = pc.category_id
+        ap.user_id = 1
+        OR b.category_id = ap.category_id
       )
   ) AS discountRate,
-  b.count,
   (
     SELECT
       COUNT(*)
@@ -89,8 +72,7 @@ EXPLAIN SELECT
         user_id = 1
         AND liked_book_id = b.id
     )
-  ) AS liked,
-  b.pub_date AS pubDate
+  ) AS liked
 FROM
   categories AS c
 JOIN
@@ -106,7 +88,7 @@ WHERE
 id|select_type       |table|partitions|type |possible_keys       |key         |key_len|ref           |rows|filtered|Extra                         |
 --+------------------+-----+----------+-----+--------------------+------------+-------+--------------+----+--------+------------------------------+
  1|PRIMARY           |b    |          |const|PRIMARY,books_ibfk_1|PRIMARY     |4      |const         |   1|   100.0|                              |
- 1|PRIMARY           |c    |          |const|PRIMARY             |PRIMARY     |4      |const         |   1|   100.0|                              |
+ 1|PRIMARY           |c    |          |const|PRIMARY             |PRIMARY     |4      |const         |   1|   100.0|Using index                   |
  6|DEPENDENT SUBQUERY|     |          |     |                    |            |       |              |    |        |no matching row in const table|
  4|DEPENDENT SUBQUERY|likes|          |ref  |PRIMARY,likes_ibfk_2|likes_ibfk_2|4      |const         |   1|   100.0|Using index                   |
  3|DEPENDENT SUBQUERY|p    |          |ALL  |                    |            |       |              |   2|    75.0|Using where                   |
