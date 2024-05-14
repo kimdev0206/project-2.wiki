@@ -6,11 +6,11 @@
 /api/books/authorized?isBest=true&page=1&limit=10
 ```
 
-## 결론
+## 미결론
 
-조인 방식이 좋은 성능을 기대할 수 있습니다.
+조인 방식이 좋은 성능을 기대할 수 있습니다. 테이블에 대한 접근 방식이 스칼라 서브쿼리 방식은 ALL 이지만, 조인 방식은 index 이기 때문입니다.
 
-테이블에 대한 접근 방식이 스칼라 서브쿼리 방식은 ALL 이지만, 조인 방식은 index 이기 때문입니다.
+하지만 스칼라 서브 쿼리 방식은 0.011s 의 처리 시간을, 조인 방식은 0.639s 의 처리 시간을 나타냅니다.
 
 ## 사전 작업
 
@@ -84,7 +84,7 @@ id|select_type       |table|partitions|type|possible_keys|key    |key_len|ref   
  2|DEPENDENT SUBQUERY|pc   |          |ref |PRIMARY      |PRIMARY|4      |project-2.p.id| 334|   100.0|Using where; Using index|
 ```
 
-## JOIN 방식
+## 조인 방식
 
 ### 쿼리
 
