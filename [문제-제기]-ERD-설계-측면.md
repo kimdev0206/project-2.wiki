@@ -2,7 +2,7 @@
 
 ### 배경
 
-다음은 강사님이 설게한 ERD 입니다. orders(주문)과 books(도서) 테이블은 M:N 관계라서, 매핑 테이블 ordered_books(주문이 확정된 도서) 을 만들어주었습니다. 
+다음은 강사님이 설계한 ERD 입니다. orders(주문)과 books(도서) 테이블은 M:N 관계라서, 매핑 테이블 ordered_books(주문이 확정된 도서) 을 만들어주었습니다. 
 
 ![project-2](https://github.com/kimdev0206/project-2/assets/53007747/754cc67b-29d7-42a4-bfbb-aecac5fe840a)
 
