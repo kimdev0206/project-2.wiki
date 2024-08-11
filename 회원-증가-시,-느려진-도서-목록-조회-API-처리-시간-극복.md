@@ -164,6 +164,14 @@ promotion_categories 테이블로부터 회원 수만큼의 레코드 조회는 
 
 ### 코드
 
+<table>
+<tr>
+  <th>조인 방식</th>
+  <th>서브 쿼리 방식</th>
+</tr>
+<tr>
+  <td>
+
 ```sql
 SELECT
   ...,  
@@ -195,6 +203,59 @@ LEFT JOIN (
   ON b.category_id = ap.category_id
   OR ap.user_id = ?;
 ```
+  </td>
+  <td>
+
+```sql
+SELECT
+  ...
+  (SELECT 
+    CONVERT(ROUND(b.price - b.price * sub.discountRate), SIGNED)
+  FROM 
+    (
+      SELECT 
+        MAX(p.discount_rate) AS discountRate
+      FROM 
+        promotions AS p
+      LEFT JOIN 
+        promotion_users AS pu 
+        ON p.id = pu.promotion_id 
+        AND pu.user_id = ?
+      LEFT JOIN 
+        promotion_categories AS pc 
+        ON p.id = pc.promotion_id
+      WHERE 
+        (b.category_id = pc.category_id OR pu.user_id = ?)
+        AND (p.start_at IS NULL OR NOW() BETWEEN p.start_at AND p.end_at)
+    ) AS sub
+  ) AS discountedPrice,  
+  (
+    SELECT 
+      sub.discountRate
+    FROM 
+      (
+        SELECT 
+          MAX(p.discount_rate) AS discountRate
+        FROM 
+          promotions AS p
+        LEFT JOIN 
+          promotion_users AS pu 
+          ON p.id = pu.promotion_id 
+          AND pu.user_id = ?
+        LEFT JOIN 
+          promotion_categories AS pc 
+          ON p.id = pc.promotion_id
+        WHERE 
+          (b.category_id = pc.category_id OR pu.user_id = ?)
+          AND (p.start_at IS NULL OR NOW() BETWEEN p.start_at AND p.end_at)
+      ) AS sub
+  )AS discountRate
+FROM
+  books AS b;
+```
+  </td>
+</tr>
+</table>
 
 ### [1000개 도서 - 5000명 회원] 도서 목록 조회 테스트 코드 결과
 
@@ -257,8 +318,11 @@ LEFT JOIN (
 
 개선되지 않음을 확인할 수 있습니다.
 
+...
 
-개선 후 테스트 코드는, 실제 배포 환경에서 동작되는 처리 시간보다 느림이 확인됩니다. 
+<br/>
+
+2번 방식이 적용된 테스트 코드는, 실제 배포 환경에서 동작되는 처리 시간보다 느림이 확인됩니다. 
 
 테스트 코드에서 재연한 환경은, 도서 마다 좋아요 수가 등록된 회원 수와 동일하다는 것입니다. 이는 배포 환경과 차이가 있습니다.
 
