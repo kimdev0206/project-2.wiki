@@ -25,7 +25,7 @@ erDiagram
    promotions || --o{ promotion_users : ""
 ```
 
-다이어그램의 각 테이블 간에 LEFT JOIN 을 사용하고 있습니다. 활성화된 프로모션이라면, promotion_id 당 레코드 한개는 필수로 가져와야 하기 때문입니다.
+다이어그램의 각 테이블 간에 LEFT JOIN 을 사용하고 있습니다. 활성화된 프로모션이라면, promotions.id 당 레코드 한개는 필수로 가져와야 하기 때문입니다.
 
 ```sql
 SELECT
@@ -241,7 +241,7 @@ FROM
 LEFT JOIN
   promotion_users AS pu 
   ON p.id = pu.promotion_id
-  AND pu.user_id = 101
+  AND pu.user_id = ?
 LEFT JOIN
   promotion_categories AS pc 
   ON p.id = pc.promotion_id  
@@ -405,6 +405,8 @@ LEFT JOIN (
 매핑 데이터는 유지한 채, 집계 데이터를 추가할 것 입니다. 
 
 매핑 데이터를 유지하는 이유는, 좋아요 여부 (liked) 데이터 제공 시, 필요하기 때문입니다.
+
+3번을 적용한 상태에서, 2번 방식 적용 여부는 다음과 같습니다.
 
 **[1000개 도서 - 5000명 회원] 도서 목록 조회 테스트 코드 결과**
 
