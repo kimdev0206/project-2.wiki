@@ -311,7 +311,9 @@ LEFT JOIN (
     OR NOW() BETWEEN p.start_at AND p.end_at
 ) AS ap
   ON b.category_id = ap.category_id
-  OR ap.user_id = ?;
+  OR ap.user_id = ?
+GROUP BY
+  b.id;
 ```
   </td>
 </tr>
